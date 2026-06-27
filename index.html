@@ -1,0 +1,1494 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅行業出團行程月報系統</title>
+  <style>
+    :root {
+      --ink: #202124;
+      --muted: #667085;
+      --line: #d8dee8;
+      --soft: #f5f7fb;
+      --panel: #ffffff;
+      --blue: #1f6feb;
+      --teal: #11837c;
+      --green: #168a4a;
+      --amber: #b7791f;
+      --red: #c2410c;
+      --shadow: 0 10px 30px rgba(20, 38, 70, .08);
+      --paper: #fbfaf7;
+      --magazine-ink: #172033;
+      --accent: #8f5f2a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: #eef2f7;
+      letter-spacing: 0;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      background: #182334;
+      color: #fff;
+      padding: 22px 18px;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 760;
+      line-height: 1.25;
+      margin-bottom: 28px;
+    }
+
+    .brand span {
+      display: block;
+      color: #9fb5d1;
+      font-size: 13px;
+      font-weight: 520;
+      margin-top: 6px;
+    }
+
+    nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      color: #d8e2f1;
+      background: transparent;
+      border-radius: 7px;
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, .12);
+    }
+
+    main {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-width: 0;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      padding: 22px 28px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 7px;
+      min-height: 38px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn.print {
+      border-color: #8f5f2a;
+      color: #704719;
+      background: #fff8ec;
+    }
+
+    .btn:focus, input:focus, select:focus, textarea:focus {
+      outline: 3px solid rgba(31, 111, 235, .18);
+      outline-offset: 1px;
+    }
+
+    .content {
+      padding: 24px 28px 34px;
+      overflow: auto;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric b {
+      display: block;
+      font-size: 25px;
+      margin-top: 4px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .panel-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    h2 {
+      font-size: 17px;
+      margin: 0;
+    }
+
+    .form {
+      display: grid;
+      gap: 13px;
+      padding: 18px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: #344054;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 10px;
+    }
+
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .filters input,
+    .filters select {
+      width: auto;
+      min-width: 160px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 14px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 12px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      color: #475467;
+      background: #f8fafc;
+      font-weight: 720;
+    }
+
+    td:nth-child(1), th:nth-child(1) { width: 112px; }
+    td:nth-child(3), th:nth-child(3) { width: 116px; }
+    td:nth-child(4), th:nth-child(4) { width: 118px; }
+
+    .trip-title {
+      font-weight: 720;
+      margin-bottom: 5px;
+    }
+
+    .clamp {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 720;
+      white-space: nowrap;
+      background: #edf2ff;
+      color: #2146a3;
+    }
+
+    .badge.green { background: #e7f7ee; color: var(--green); }
+    .badge.amber { background: #fff3d8; color: var(--amber); }
+    .badge.red { background: #fff1eb; color: var(--red); }
+
+    .preview-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .channel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(20, 38, 70, .08);
+      min-width: 0;
+    }
+
+    .channel h3 {
+      margin: 0;
+      padding: 13px 15px;
+      font-size: 15px;
+      border-bottom: 1px solid var(--line);
+      background: #f8fafc;
+    }
+
+    .post {
+      padding: 16px;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .social-card {
+      background: #fff;
+      color: #1f2937;
+    }
+
+    .social-top {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 14px 14px 10px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #172033;
+      color: #fff;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .account-name {
+      font-weight: 760;
+      line-height: 1.2;
+    }
+
+    .account-meta {
+      color: #667085;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .social-copy {
+      padding: 0 14px 12px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .social-image {
+      min-height: 210px;
+      background-size: cover;
+      background-position: center;
+      border-top: 1px solid #eef2f7;
+      border-bottom: 1px solid #eef2f7;
+    }
+
+    .fb-actions {
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 12px;
+      color: #667085;
+      font-weight: 650;
+      font-size: 13px;
+    }
+
+    .ig-frame {
+      max-width: 330px;
+      margin: 0 auto;
+      border: 1px solid #d0d5dd;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: inset 0 0 0 8px #111827;
+      padding: 8px;
+    }
+
+    .ig-inner {
+      border-radius: 15px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .ig-image {
+      aspect-ratio: 1 / 1;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .ig-icons {
+      display: flex;
+      gap: 12px;
+      padding: 11px 12px 4px;
+      font-size: 18px;
+    }
+
+    .web-article {
+      display: grid;
+      gap: 0;
+    }
+
+    .web-hero {
+      min-height: 210px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .web-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, .55));
+    }
+
+    .web-tag {
+      position: absolute;
+      left: 16px;
+      bottom: 14px;
+      z-index: 1;
+      background: #fff8ec;
+      color: #704719;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-weight: 780;
+      font-size: 12px;
+    }
+
+    .web-body {
+      padding: 18px;
+    }
+
+    .web-body h4 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      line-height: 1.25;
+      font-family: Georgia, "Times New Roman", "Noto Serif TC", serif;
+    }
+
+    .web-summary {
+      color: #475467;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+
+    .cta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 13px;
+    }
+
+    .cta {
+      border-radius: 7px;
+      background: #172033;
+      color: #fff;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 430px) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .queue {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .queue-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      background: #fff;
+      display: grid;
+      gap: 8px;
+    }
+
+    .queue-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .integration {
+      padding: 16px;
+      display: grid;
+      gap: 11px;
+    }
+
+    .switch {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .toggle {
+      width: 46px;
+      height: 25px;
+      border-radius: 999px;
+      border: 0;
+      background: #cbd5e1;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .toggle::after {
+      content: "";
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      transition: .18s;
+    }
+
+    .toggle.on {
+      background: var(--teal);
+    }
+
+    .toggle.on::after {
+      left: 23px;
+    }
+
+    .empty {
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .report-toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .magazine-report {
+      background: var(--paper);
+      color: var(--magazine-ink);
+      border: 1px solid #d9d0c2;
+      box-shadow: 0 18px 48px rgba(46, 33, 20, .14);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .mag-cover {
+      min-height: 520px;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      background:
+        linear-gradient(90deg, rgba(18, 23, 34, .83), rgba(18, 23, 34, .18) 58%, rgba(18, 23, 34, .05)),
+        url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800&q=82");
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      padding: 42px;
+    }
+
+    .mag-kicker {
+      font-size: 13px;
+      font-weight: 780;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #f5d9a4;
+      margin-bottom: 16px;
+    }
+
+    .mag-title {
+      max-width: 760px;
+      font-family: Georgia, "Times New Roman", "Noto Serif TC", serif;
+      font-size: clamp(42px, 6vw, 78px);
+      line-height: .98;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .mag-deck {
+      max-width: 620px;
+      margin-top: 18px;
+      font-size: 18px;
+      line-height: 1.7;
+      color: rgba(255, 255, 255, .9);
+    }
+
+    .mag-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      border-top: 1px solid rgba(255, 255, 255, .45);
+      padding-top: 18px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, .9);
+    }
+
+    .mag-body {
+      padding: 34px 42px 44px;
+    }
+
+    .editor-note {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 26px;
+      align-items: start;
+      border-bottom: 1px solid #d9d0c2;
+      padding-bottom: 26px;
+      margin-bottom: 28px;
+    }
+
+    .editor-note b {
+      display: block;
+      font-family: Georgia, "Times New Roman", "Noto Serif TC", serif;
+      font-size: 30px;
+      line-height: 1.05;
+      color: #8f5f2a;
+    }
+
+    .editor-note p {
+      margin: 0;
+      line-height: 1.85;
+      color: #475467;
+      font-size: 15px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr);
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .feature-card,
+    .story-card {
+      background: #fff;
+      border: 1px solid #ded6ca;
+      border-radius: 8px;
+      overflow: hidden;
+      break-inside: avoid;
+      box-shadow: 0 10px 28px rgba(46, 33, 20, .08);
+    }
+
+    .feature-photo,
+    .story-photo {
+      min-height: 230px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .feature-content,
+    .story-content {
+      padding: 20px 22px 22px;
+    }
+
+    .feature-content h3,
+    .story-content h3 {
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", "Noto Serif TC", serif;
+      line-height: 1.18;
+      color: #172033;
+    }
+
+    .feature-content .mag-kicker,
+    .story-content .mag-kicker {
+      color: #8f5f2a;
+      margin-bottom: 10px;
+    }
+
+    .feature-content h3 {
+      font-size: 31px;
+    }
+
+    .story-content h3 {
+      font-size: 21px;
+    }
+
+    .mag-copy {
+      color: #485467;
+      line-height: 1.75;
+      margin: 0 0 14px;
+      white-space: pre-line;
+    }
+
+    .story-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .story-photo {
+      min-height: 155px;
+    }
+
+    .status-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      color: #5d6675;
+      font-size: 13px;
+      border-top: 1px solid #ebe4da;
+      padding-top: 13px;
+    }
+
+    .mag-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 42px;
+      border-top: 1px solid #d9d0c2;
+      color: #6f6254;
+      font-size: 12px;
+      background: #f3eee6;
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      aside { position: static; }
+      nav { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+      .grid, .schedule-grid, .preview-layout, .metrics, .cards, .feature-grid, .story-list, .editor-note { grid-template-columns: 1fr; }
+      header { align-items: flex-start; flex-direction: column; }
+      .actions { justify-content: flex-start; }
+      .mag-cover { padding: 28px; min-height: 460px; }
+      .mag-body { padding: 26px; }
+      .mag-footer { padding: 16px 26px; }
+    }
+
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      aside,
+      header,
+      .metrics,
+      .report-toolbar,
+      .section:not(#view-report) {
+        display: none !important;
+      }
+
+      .shell,
+      main,
+      .content,
+      #view-report {
+        display: block !important;
+        min-height: auto;
+        padding: 0;
+        overflow: visible;
+      }
+
+      .magazine-report {
+        border: 0;
+        box-shadow: none;
+        max-width: none;
+        margin: 0;
+      }
+
+      .mag-cover {
+        min-height: 248mm;
+        page-break-after: always;
+        padding: 18mm;
+      }
+
+      .mag-title {
+        font-size: 58pt;
+      }
+
+      .mag-body {
+        padding: 0;
+      }
+
+      .editor-note,
+      .feature-grid {
+        page-break-inside: avoid;
+      }
+
+      .story-list {
+        grid-template-columns: 1fr 1fr;
+        gap: 12mm;
+      }
+
+      .story-card {
+        page-break-inside: avoid;
+        box-shadow: none;
+      }
+
+      .mag-footer {
+        margin-top: 8mm;
+      }
+
+      .print-only {
+        display: inline;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">出團月報系統<span>業務維護 · 自動排程 · 多渠道發布</span></div>
+      <nav aria-label="主選單">
+        <button class="nav-btn active" data-view="trips">行程維護</button>
+        <button class="nav-btn" data-view="preview">渠道預覽</button>
+        <button class="nav-btn" data-view="report">雜誌報表</button>
+        <button class="nav-btn" data-view="schedule">發送排程</button>
+        <button class="nav-btn" data-view="settings">串接設定</button>
+      </nav>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <h1>旅行業出團行程月報</h1>
+          <div class="subtle">將業務即時維護的行程資料，定期轉成 FB、IG、公司網頁內容。</div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="exportJson">匯出 JSON</button>
+          <button class="btn print" id="printReport">列印月報</button>
+          <button class="btn primary" id="publishNow">建立本月發布佇列</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="metrics" aria-label="摘要">
+          <div class="metric"><span class="subtle">行程筆數</span><b id="metricTrips">0</b></div>
+          <div class="metric"><span class="subtle">可報名</span><b id="metricOpen">0</b></div>
+          <div class="metric"><span class="subtle">候補/最後名額</span><b id="metricLimited">0</b></div>
+          <div class="metric"><span class="subtle">已排程貼文</span><b id="metricQueued">0</b></div>
+        </section>
+
+        <section class="section active" id="view-trips">
+          <div class="grid">
+            <div class="panel">
+              <div class="panel-head">
+                <h2 id="formTitle">新增行程</h2>
+                <button class="btn" id="resetForm">清空</button>
+              </div>
+              <form class="form" id="tripForm">
+                <input type="hidden" id="tripId">
+                <label>發布日期
+                  <input type="date" id="publishDate" required>
+                </label>
+                <label>行程分類
+                  <select id="category">
+                    <option>日本鐵道</option>
+                    <option>包火車</option>
+                    <option>國旅</option>
+                    <option>海外慢旅</option>
+                    <option>文化旅程</option>
+                  </select>
+                </label>
+                <label>行程標題
+                  <input id="title" maxlength="80" required>
+                </label>
+                <label>行程文案
+                  <textarea id="description" required></textarea>
+                </label>
+                <div class="row">
+                  <label>名額
+                    <input type="number" id="capacity" min="0" value="30">
+                  </label>
+                  <label>狀態
+                    <select id="status">
+                      <option>新團報名中</option>
+                      <option>報名中</option>
+                      <option>最後名額</option>
+                      <option>尚可候補</option>
+                      <option>感謝額滿</option>
+                      <option>即將開賣</option>
+                    </select>
+                  </label>
+                </div>
+                <label>行程連結
+                  <input id="url" placeholder="https://example.com/trips/...">
+                </label>
+                <button class="btn primary" type="submit">儲存行程</button>
+              </form>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>業務維護清單</h2>
+                <span class="subtle">資料會存在本機瀏覽器</span>
+              </div>
+              <div class="filters">
+                <input id="search" placeholder="搜尋標題或文案">
+                <select id="statusFilter">
+                  <option value="">全部狀態</option>
+                  <option>新團報名中</option>
+                  <option>報名中</option>
+                  <option>最後名額</option>
+                  <option>尚可候補</option>
+                  <option>感謝額滿</option>
+                  <option>即將開賣</option>
+                </select>
+              </div>
+              <div style="overflow:auto">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>發布日</th>
+                      <th>行程</th>
+                      <th>狀態</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tripRows"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="view-preview">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>多渠道月報預覽</h2>
+              <select id="previewTrip"></select>
+            </div>
+            <div class="preview-layout" style="padding:16px">
+              <article class="channel">
+                <h3>Facebook</h3>
+                <div class="post" id="fbPost"></div>
+              </article>
+              <article class="channel">
+                <h3>Instagram</h3>
+                <div class="post" id="igPost"></div>
+              </article>
+              <article class="channel">
+                <h3>公司網頁</h3>
+                <div class="post" id="webPost"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="view-report">
+          <div class="report-toolbar">
+            <div>
+              <h2>旅遊雜誌版月報</h2>
+              <div class="subtle">此頁列印或另存 PDF 時會套用 A4 專用版面。</div>
+            </div>
+            <button class="btn print" id="printReportFromView">列印 / 存成 PDF</button>
+          </div>
+          <article class="magazine-report" id="magazineReport"></article>
+        </section>
+
+        <section class="section" id="view-schedule">
+          <div class="schedule-grid">
+            <div class="panel">
+              <div class="panel-head"><h2>排程規則</h2></div>
+              <div class="form">
+                <label>發送頻率
+                  <select id="frequency">
+                    <option>每月 1 次</option>
+                    <option>每月 2 次</option>
+                    <option>每週 1 次</option>
+                  </select>
+                </label>
+                <label>預設發送日
+                  <input type="date" id="sendDate">
+                </label>
+                <label>每次最多行程數
+                  <input type="number" id="maxTrips" min="1" max="20" value="8">
+                </label>
+                <label>發布渠道
+                  <select id="channels">
+                    <option>FB + IG + 公司網頁</option>
+                    <option>FB + 公司網頁</option>
+                    <option>IG + 公司網頁</option>
+                    <option>公司網頁</option>
+                  </select>
+                </label>
+                <button class="btn primary" id="buildQueue">套用並產生佇列</button>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <h2>發布佇列</h2>
+                <button class="btn" id="clearQueue">清除佇列</button>
+              </div>
+              <div class="queue" id="queue"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="view-settings">
+          <div class="cards">
+            <div class="panel">
+              <div class="panel-head"><h2>Meta / Facebook</h2></div>
+              <div class="integration">
+                <div class="switch"><span>粉專貼文 API</span><button class="toggle on" aria-label="切換粉專 API"></button></div>
+                <label>Page ID<input value="company-page-id"></label>
+                <label>權限範圍<input value="pages_manage_posts, pages_read_engagement"></label>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2>Instagram</h2></div>
+              <div class="integration">
+                <div class="switch"><span>Business Content Publishing</span><button class="toggle on" aria-label="切換 IG API"></button></div>
+                <label>IG Business ID<input value="ig-business-id"></label>
+                <label>預設 Hashtag<input value="#鐵道旅行 #慢旅行 #大鷹旅遊"></label>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2>公司網頁</h2></div>
+              <div class="integration">
+                <div class="switch"><span>官網 CMS Webhook</span><button class="toggle on" aria-label="切換官網 API"></button></div>
+                <label>Webhook URL<input value="https://company.example.com/api/news"></label>
+                <label>審核流程<input value="業務送出 > 主管審核 > 自動發布"></label>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const seedTrips = [
+      {
+        id: crypto.randomUUID(),
+        publishDate: "2025-06-26",
+        category: "日本鐵道",
+        title: "2026日本最值得收藏的鐵道慢旅行",
+        description: "一生必搭一次｜世界遺產 x GRAN天空觀光列車．紀伊半島世界遺產七日\n日期：8/31（一）\nGRAN天空觀光列車 商務艙，熊野古道慢旅，高野山．金剛峰寺，伊勢神宮，那智瀑布，白濱海景溫泉。",
+        capacity: 28,
+        status: "新團報名中",
+        url: "https://company.example.com/trips/gran-sky",
+        image: "https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=1400&q=82"
+      },
+      {
+        id: crypto.randomUUID(),
+        publishDate: "2025-06-25",
+        category: "包火車",
+        title: "第250梯次 喜樂列車 暑假賞花環島專列火車三天",
+        description: "國際金旅獎季節限定主題列車。日期：8/22（六日一）假日團，全家一起快樂旅行。六十石山金針花季，小車上山 x 花海 x 音樂饗宴。",
+        capacity: 200,
+        status: "報名中",
+        url: "https://company.example.com/trips/train-250",
+        image: "https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1400&q=82"
+      },
+      {
+        id: crypto.randomUUID(),
+        publishDate: "2025-06-18",
+        category: "日本鐵道",
+        title: "日本包火車 SAPHIR伊豆踊子號鄉村慢活豪華渡假六日",
+        description: "日期：2027/3/7（日）、3/14（日）。大鷹旅遊與 JR 日本鐵道攜手合作，座位有限，會員優先預約。",
+        capacity: 138,
+        status: "即將開賣",
+        url: "https://company.example.com/trips/saphir-izu",
+        image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=82"
+      },
+      {
+        id: crypto.randomUUID(),
+        publishDate: "2025-06-01",
+        category: "國旅",
+        title: "八里喜來登．農禪寺水月．藝文饗宴三日",
+        description: "藝文小旅行、左岸低碳足跡、生態輕旅、峨眉湖、客家圓樓與黃金溫泉。座位有限，請先預約。",
+        capacity: 120,
+        status: "最後名額",
+        url: "https://company.example.com/trips/bali-art",
+        image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=82"
+      }
+    ];
+
+    const storageKey = "travel-monthly-report-trips";
+    const queueKey = "travel-monthly-report-queue";
+    let trips = JSON.parse(localStorage.getItem(storageKey) || "null") || seedTrips;
+    let queue = JSON.parse(localStorage.getItem(queueKey) || "[]");
+
+    const $ = (id) => document.getElementById(id);
+
+    function save() {
+      localStorage.setItem(storageKey, JSON.stringify(trips));
+      localStorage.setItem(queueKey, JSON.stringify(queue));
+    }
+
+    function badgeClass(status) {
+      if (status.includes("額滿")) return "red";
+      if (status.includes("候補") || status.includes("最後") || status.includes("開賣")) return "amber";
+      return "green";
+    }
+
+    function safe(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function categoryImage(trip) {
+      if (trip.image) return trip.image;
+      const images = {
+        "日本鐵道": "https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=1400&q=82",
+        "包火車": "https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1400&q=82",
+        "國旅": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=82",
+        "海外慢旅": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=82",
+        "文化旅程": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=82"
+      };
+      return images[trip.category] || images["國旅"];
+    }
+
+    function monthLabel() {
+      const newest = [...trips].sort((a, b) => b.publishDate.localeCompare(a.publishDate))[0];
+      if (!newest?.publishDate) return "本月";
+      const date = new Date(`${newest.publishDate}T00:00:00`);
+      return `${date.getFullYear()} 年 ${date.getMonth() + 1} 月`;
+    }
+
+    function firstLine(text) {
+      return String(text || "").split("\n").find(Boolean) || "";
+    }
+
+    function shortText(text, limit = 120) {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      return clean.length > limit ? `${clean.slice(0, limit)}...` : clean;
+    }
+
+    function renderRows() {
+      const term = $("search").value.trim().toLowerCase();
+      const filter = $("statusFilter").value;
+      const rows = trips
+        .filter((trip) => !filter || trip.status === filter)
+        .filter((trip) => !term || `${trip.title} ${trip.description}`.toLowerCase().includes(term))
+        .sort((a, b) => b.publishDate.localeCompare(a.publishDate))
+        .map((trip) => `
+          <tr>
+            <td>${trip.publishDate}</td>
+            <td>
+              <div class="trip-title">${trip.title}</div>
+              <div class="clamp">${trip.description}</div>
+            </td>
+            <td><span class="badge ${badgeClass(trip.status)}">${trip.status}</span></td>
+            <td>
+              <button class="btn" onclick="editTrip('${trip.id}')">編輯</button>
+            </td>
+          </tr>
+        `);
+      $("tripRows").innerHTML = rows.join("") || `<tr><td colspan="4" class="empty">沒有符合條件的行程</td></tr>`;
+      renderMetrics();
+      renderPreviewOptions();
+      renderReport();
+    }
+
+    function renderMetrics() {
+      $("metricTrips").textContent = trips.length;
+      $("metricOpen").textContent = trips.filter((trip) => ["新團報名中", "報名中"].includes(trip.status)).length;
+      $("metricLimited").textContent = trips.filter((trip) => ["最後名額", "尚可候補"].includes(trip.status)).length;
+      $("metricQueued").textContent = queue.length;
+    }
+
+    function tripFromForm() {
+      return {
+        id: $("tripId").value || crypto.randomUUID(),
+        publishDate: $("publishDate").value,
+        category: $("category").value,
+        title: $("title").value.trim(),
+        description: $("description").value.trim(),
+        capacity: Number($("capacity").value || 0),
+        status: $("status").value,
+        url: $("url").value.trim()
+      };
+    }
+
+    function fillForm(trip) {
+      $("tripId").value = trip.id || "";
+      $("publishDate").value = trip.publishDate || new Date().toISOString().slice(0, 10);
+      $("category").value = trip.category || "日本鐵道";
+      $("title").value = trip.title || "";
+      $("description").value = trip.description || "";
+      $("capacity").value = trip.capacity || 30;
+      $("status").value = trip.status || "新團報名中";
+      $("url").value = trip.url || "";
+      $("formTitle").textContent = trip.id ? "編輯行程" : "新增行程";
+    }
+
+    window.editTrip = (id) => {
+      const trip = trips.find((item) => item.id === id);
+      if (trip) fillForm(trip);
+    };
+
+    function resetForm() {
+      fillForm({ publishDate: new Date().toISOString().slice(0, 10) });
+    }
+
+    function renderPreviewOptions() {
+      const current = $("previewTrip").value;
+      $("previewTrip").innerHTML = trips.map((trip) => `<option value="${trip.id}">${trip.title}</option>`).join("");
+      if (trips.some((trip) => trip.id === current)) $("previewTrip").value = current;
+      renderPreview();
+    }
+
+    function renderPreview() {
+      const trip = trips.find((item) => item.id === $("previewTrip").value) || trips[0];
+      if (!trip) return;
+      const image = safe(categoryImage(trip));
+      const title = safe(trip.title);
+      const description = safe(trip.description);
+      const short = safe(shortText(trip.description, 118));
+      const url = safe(trip.url || "https://company.example.com/trips");
+      const hashtag = safe(`#旅行 #慢旅行 #${trip.category.replaceAll(" ", "")}`);
+
+      $("fbPost").innerHTML = `
+        <div class="social-card">
+          <div class="social-top">
+            <div class="avatar">旅</div>
+            <div>
+              <div class="account-name">大鷹旅遊</div>
+              <div class="account-meta">剛剛 · Facebook 粉絲專頁</div>
+            </div>
+          </div>
+          <div class="social-copy">【${title}】\n\n${description}\n\n名額：${safe(trip.capacity)}席｜${safe(trip.status)}\n立即查看：${url}</div>
+          <div class="social-image" style="background-image:url('${image}')"></div>
+          <div class="fb-actions"><span>讚</span><span>留言</span><span>分享</span></div>
+        </div>
+      `;
+
+      $("igPost").innerHTML = `
+        <div class="ig-frame">
+          <div class="ig-inner">
+            <div class="social-top">
+              <div class="avatar">旅</div>
+              <div>
+                <div class="account-name">travel.company</div>
+                <div class="account-meta">${safe(trip.category)} · Instagram</div>
+              </div>
+            </div>
+            <div class="ig-image" style="background-image:url('${image}')"></div>
+            <div class="ig-icons"><span>♡</span><span>⌾</span><span>↗</span></div>
+            <div class="social-copy"><strong>${title}</strong>\n${safe(shortText(trip.description, 92))}\n\n${safe(trip.status)}｜${safe(trip.capacity)}席\n${hashtag}</div>
+          </div>
+        </div>
+      `;
+
+      $("webPost").innerHTML = `
+        <article class="web-article">
+          <div class="web-hero" style="background-image:url('${image}')">
+            <span class="web-tag">${safe(trip.category)}</span>
+          </div>
+          <div class="web-body">
+            <div class="account-meta">${safe(trip.publishDate)} · 最新消息</div>
+            <h4>${title}</h4>
+            <div class="web-summary">${short}</div>
+            <div class="cta-row">
+              <div>
+                <span class="badge ${badgeClass(trip.status)}">${safe(trip.status)}</span>
+                <span class="subtle">名額 ${safe(trip.capacity)} 席</span>
+              </div>
+              <span class="cta">查看行程</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderReport() {
+      const sorted = [...trips].sort((a, b) => b.publishDate.localeCompare(a.publishDate));
+      const feature = sorted.find((trip) => !trip.status.includes("額滿")) || sorted[0];
+      const rest = sorted.filter((trip) => trip.id !== feature?.id).slice(0, 6);
+      const openCount = trips.filter((trip) => !trip.status.includes("額滿")).length;
+
+      if (!feature) {
+        $("magazineReport").innerHTML = `<div class="empty">尚無行程可產生月報</div>`;
+        return;
+      }
+
+      const storyCards = rest.map((trip) => `
+        <article class="story-card">
+          <div class="story-photo" style="background-image:url('${safe(categoryImage(trip))}')"></div>
+          <div class="story-content">
+            <div class="mag-kicker">${safe(trip.category)} · ${safe(trip.publishDate)}</div>
+            <h3>${safe(trip.title)}</h3>
+            <p class="mag-copy">${safe(firstLine(trip.description))}</p>
+            <div class="status-line">
+              <span class="badge ${badgeClass(trip.status)}">${safe(trip.status)}</span>
+              <span>${safe(trip.capacity)} 席</span>
+              <span>${safe(trip.url || "官網詳情頁待建立")}</span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      $("magazineReport").innerHTML = `
+        <section class="mag-cover" style="background-image:linear-gradient(90deg, rgba(18, 23, 34, .83), rgba(18, 23, 34, .18) 58%, rgba(18, 23, 34, .05)), url('${safe(categoryImage(feature))}')">
+          <div>
+            <div class="mag-kicker">Travel Monthly · ${safe(monthLabel())}</div>
+            <h2 class="mag-title">精選出團行程月報</h2>
+            <div class="mag-deck">${safe(feature.title)}。從當月重點行程出發，整理最適合官網、社群與業務分享的旅遊亮點。</div>
+          </div>
+          <div class="mag-meta">
+            <span>本期 ${trips.length} 筆行程 · ${openCount} 筆可推廣</span>
+            <span>FB / IG / 公司網頁 <span class="print-only">列印版</span></span>
+          </div>
+        </section>
+        <section class="mag-body">
+          <div class="editor-note">
+            <b>本月主打</b>
+            <p>以雜誌式版面呈現行程價值，讓旅客先看見旅行的情境，再讀到日期、名額與報名狀態。正式版可將這一頁直接輸出為 PDF，或由系統定期寄給業務、主管與合作通路。</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <div class="feature-photo" style="background-image:url('${safe(categoryImage(feature))}')"></div>
+              <div class="feature-content">
+                <div class="mag-kicker">${safe(feature.category)} · ${safe(feature.publishDate)}</div>
+                <h3>${safe(feature.title)}</h3>
+                <p class="mag-copy">${safe(feature.description)}</p>
+                <div class="status-line">
+                  <span class="badge ${badgeClass(feature.status)}">${safe(feature.status)}</span>
+                  <span>名額 ${safe(feature.capacity)} 席</span>
+                  <span>${safe(feature.url || "官網詳情頁待建立")}</span>
+                </div>
+              </div>
+            </article>
+            <div class="panel" style="box-shadow:none">
+              <div class="panel-head"><h2>本期摘要</h2></div>
+              <div class="integration">
+                <div class="switch"><span>可推廣行程</span><strong>${openCount}</strong></div>
+                <div class="switch"><span>最後名額 / 候補</span><strong>${trips.filter((trip) => ["最後名額", "尚可候補"].includes(trip.status)).length}</strong></div>
+                <div class="switch"><span>社群排程</span><strong>${queue.length}</strong></div>
+                <div class="switch"><span>建議用途</span><strong>PDF / 官網 / 社群</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="story-list">${storyCards || `<div class="empty">新增更多行程後，這裡會自動形成精選版面。</div>`}</div>
+        </section>
+        <footer class="mag-footer">
+          <span>旅行業出團行程月報 · ${safe(monthLabel())}</span>
+          <span>資料來源：業務維護系統</span>
+        </footer>
+      `;
+    }
+
+    function buildQueue() {
+      const sendDate = $("sendDate").value || new Date().toISOString().slice(0, 10);
+      const max = Number($("maxTrips").value || 8);
+      const channels = $("channels").value;
+      queue = trips
+        .filter((trip) => !trip.status.includes("額滿"))
+        .sort((a, b) => b.publishDate.localeCompare(a.publishDate))
+        .slice(0, max)
+        .map((trip, index) => ({
+          id: crypto.randomUUID(),
+          tripId: trip.id,
+          title: trip.title,
+          channels,
+          sendAt: `${sendDate} ${String(9 + index).padStart(2, "0")}:00`,
+          status: "待審核"
+        }));
+      save();
+      renderQueue();
+      renderMetrics();
+      renderReport();
+    }
+
+    function renderQueue() {
+      $("queue").innerHTML = queue.map((item) => `
+        <div class="queue-item">
+          <div class="queue-top">
+            <strong>${item.title}</strong>
+            <span class="badge amber">${item.status}</span>
+          </div>
+          <div class="subtle">${item.sendAt}｜${item.channels}</div>
+        </div>
+      `).join("") || `<div class="empty">尚未建立發布佇列</div>`;
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((item) => item.classList.remove("active"));
+        document.querySelectorAll(".section").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        $(`view-${button.dataset.view}`).classList.add("active");
+      });
+    });
+
+    $("tripForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const trip = tripFromForm();
+      const index = trips.findIndex((item) => item.id === trip.id);
+      if (index >= 0) trips[index] = trip;
+      else trips.push(trip);
+      save();
+      resetForm();
+      renderRows();
+    });
+
+    $("resetForm").addEventListener("click", resetForm);
+    $("search").addEventListener("input", renderRows);
+    $("statusFilter").addEventListener("change", renderRows);
+    $("previewTrip").addEventListener("change", renderPreview);
+    $("buildQueue").addEventListener("click", buildQueue);
+    $("publishNow").addEventListener("click", buildQueue);
+    $("printReport").addEventListener("click", () => {
+      document.querySelector('[data-view="report"]').click();
+      window.setTimeout(() => window.print(), 120);
+    });
+    $("printReportFromView").addEventListener("click", () => window.print());
+    $("clearQueue").addEventListener("click", () => {
+      queue = [];
+      save();
+      renderQueue();
+      renderMetrics();
+      renderReport();
+    });
+    $("exportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ trips, queue }, null, 2)], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "travel-monthly-report-export.json";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+    document.querySelectorAll(".toggle").forEach((button) => {
+      button.addEventListener("click", () => button.classList.toggle("on"));
+    });
+
+    $("sendDate").value = new Date().toISOString().slice(0, 10);
+    resetForm();
+    renderRows();
+    renderQueue();
+    renderReport();
+  </script>
+</body>
+</html>
